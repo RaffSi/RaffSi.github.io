@@ -417,6 +417,10 @@ function surfto(form)
 <!-- Add this just before your canvas -->
 <audio id="radioPlayer" src="https://radio.rafftech.us/listen/party_jams/radio.mp3" preload="none"></audio>
 
+
+<audio id="christmasPlayer" src="https://radio.rafftech.us/listen/christmas_music/radio.mp3" preload="none"></audio>
+
+
 <canvas id="buttonCanvas"></canvas>
 
 <script>
@@ -427,6 +431,8 @@ function surfto(form)
   // 1) Added radio button (uses button/radio.png). Others unchanged.
   const buttons = [
     { src: 'button/radio.png', w: 180, alt: 'Play RaffTech Radio', onClick: toggleRadio },
+	{ src: 'button/ChristmasButton.png', w: 180, alt: 'Play Christmas Radio', onClick: toggleChristmasRadio },
+
 
     { src: 'button/raff-room.png',        url: 'Raff.html',                                    alt: "Raff's Room"          },
     { src: 'button/music.png',            url: 'https://ms.rafftech.us/shared/7kPR-uLxaQ',  alt: 'Music Cast'          },
@@ -443,6 +449,22 @@ function surfto(form)
   const canvas  = document.getElementById('buttonCanvas');
   const ctx     = canvas.getContext('2d');
   const player  = document.getElementById('radioPlayer');
+  
+const christmasPlayer = document.getElementById('christmasPlayer');
+
+function toggleChristmasRadio() {
+  if (christmasPlayer.paused) {
+    player.pause();
+    christmasPlayer.play().catch(console.error);
+  } else {
+    christmasPlayer.pause();
+  }
+}
+
+christmasPlayer.addEventListener('play', () => requestAnimationFrame(draw));
+christmasPlayer.addEventListener('pause', () => requestAnimationFrame(draw));
+christmasPlayer.addEventListener('ended', () => requestAnimationFrame(draw));
+
 
   let layouts = [];                   // [{img,x,y,w,h,url?,onClick?,alt}]
   let hoverIndex = -1, pressedIndex = -1, t0 = 0;
@@ -461,7 +483,8 @@ function surfto(form)
   }))).then(res => {
     layouts = res.filter(Boolean).map(x => ({
       ...x,
-      x: 0, y: 0,
+      x: 0, y: x.src === 'button/ChristmasButton.png' ? 15 : 0,
+
       w: BTN_WIDTH,
       h: x.img.height * (BTN_WIDTH / x.img.width)
     }));
@@ -494,7 +517,8 @@ function surfto(form)
     layouts.forEach((b, i) => {
       const col = i % cols, row = Math.floor(i / cols);
       b.x = offsetX + col * (BTN_WIDTH + GAP);
-      b.y = GAP     + row * (b.h     + GAP);
+      b.y = GAP + row * (b.h + GAP) + (b.src === 'button/ChristmasButton.png' ? 28 : 0);
+
       minY = Math.min(minY, b.y);
       maxY = Math.max(maxY, b.y + b.h);
     });
